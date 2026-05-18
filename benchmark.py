@@ -4,7 +4,7 @@ import psutil
 import torch
 from transformers import AutoTokenizer, AutoModelForCausalLM
 
-MODEL_NAME = "distilgpt2"
+MODEL_NAME = "Qwen/Qwen2.5-1.5B-Instruct"
 
 tokenizer = AutoTokenizer.from_pretrained(MODEL_NAME)
 
@@ -16,12 +16,23 @@ load_time = time.time() - start_load
 
 prompt = "Explain what artificial intelligence is."
 
-inputs = tokenizer(prompt, return_tensors="pt")
+message = [{"role": "user", "content": prompt}]
+
+text = tokenizer.apply_chat_template(message, tokenize=False, add_generation_prompt=True)
+
+inputs = tokenizer(text, return_tensors="pt")
 
 start_inference = time.time()
 
 with torch.no_grad():
-    outputs = model.generate(**inputs, max_new_tokens=50)
+    outputs = model.generate(
+        **inputs,
+        max_new_tokens=50,
+        do_sample=True,
+        temperature=0.7,
+        top_k=50,
+        top_p=0.95
+    )
 
 inference_time = time.time() - start_inference 
 
